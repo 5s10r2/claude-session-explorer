@@ -23,7 +23,7 @@ const CLI_PROJECTS_DIR = path.join(homedir(), ".claude", "projects");
 
 // ── TF-IDF Helpers ────────────────────────────────────────────────────────
 
-function tokenize(text: string): string[] {
+export function tokenize(text: string): string[] {
   return text.toLowerCase().replace(/[^\w\s-]/g, " ").split(/\s+/).filter(t => t.length > 1);
 }
 

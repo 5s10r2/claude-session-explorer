@@ -16,12 +16,15 @@ const server = new McpServer({
 
 // ── Tool 1: list_sessions ─────────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "list_sessions",
-  "List recent Claude sessions (Code, Cowork, Dispatch, CLI) sorted by date",
   {
-    limit: z.number().optional().default(20).describe("Max sessions to return"),
-    type: z.enum(["code", "cowork", "dispatch", "cli-code"]).optional().describe("Filter by session type"),
+    description: "List recent Claude sessions (Code, Cowork, Dispatch, CLI) sorted by date",
+    inputSchema: {
+      limit: z.number().optional().default(20).describe("Max sessions to return"),
+      type: z.enum(["code", "cowork", "dispatch", "cli-code"]).optional().describe("Filter by session type"),
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ limit, type }) => {
     const sessions = await discoverAllSessions(type);
@@ -43,13 +46,16 @@ server.tool(
 
 // ── Tool 2: search_sessions ───────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "search_sessions",
-  "Full-text search across Claude conversations with TF-IDF scoring and fuzzy matching",
   {
-    query: z.string().min(1).describe("Search query (supports fuzzy matching)"),
-    limit: z.number().optional().default(10).describe("Max matching sessions"),
-    type: z.enum(["code", "cowork", "dispatch", "cli-code"]).optional().describe("Filter by session type"),
+    description: "Full-text search across Claude conversations with TF-IDF scoring and fuzzy matching",
+    inputSchema: {
+      query: z.string().min(1).describe("Search query (supports fuzzy matching)"),
+      limit: z.number().optional().default(10).describe("Max matching sessions"),
+      type: z.enum(["code", "cowork", "dispatch", "cli-code"]).optional().describe("Filter by session type"),
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ query, limit, type }) => {
     const hint = wasZeroResult(query)
@@ -79,12 +85,15 @@ server.tool(
 
 // ── Tool 3: read_session ──────────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "read_session",
-  "Read a specific Claude conversation by session ID",
   {
-    session_id: z.string().min(4).describe("Session ID (full or partial match, min 4 chars)"),
-    limit: z.number().optional().default(0).describe("Max messages (0 = all)"),
+    description: "Read a specific Claude conversation by session ID",
+    inputSchema: {
+      session_id: z.string().min(4).describe("Session ID (full or partial match, min 4 chars)"),
+      limit: z.number().optional().default(0).describe("Max messages (0 = all)"),
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ session_id, limit }) => {
     const sessions = await discoverAllSessions();
@@ -119,10 +128,12 @@ server.tool(
 
 // ── Tool 4: list_projects ─────────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "list_projects",
-  "List all Claude projects/workspaces with session counts",
-  {},
+  {
+    description: "List all Claude projects/workspaces with session counts",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
   async () => {
     const allSessions = await discoverAllSessions();
     const projectMap = new Map<string, { count: number; types: Set<string>; lastActive: string }>();
@@ -151,12 +162,15 @@ server.tool(
 
 // ── Tool 5: search_by_file ────────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "search_by_file",
-  "Find sessions that touched a specific file (edits, reads, writes)",
   {
-    filepath: z.string().min(1).describe("File path to search for"),
-    limit: z.number().optional().default(15).describe("Max results"),
+    description: "Find sessions that touched a specific file (edits, reads, writes)",
+    inputSchema: {
+      filepath: z.string().min(1).describe("File path to search for"),
+      limit: z.number().optional().default(15).describe("Max results"),
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ filepath, limit }) => {
     const results = await searchByFile(filepath, limit);
@@ -179,12 +193,15 @@ server.tool(
 
 // ── Tool 6: get_error_solutions ───────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "get_error_solutions",
-  "Find past solutions to similar errors across your conversation history",
   {
-    error_pattern: z.string().min(1).describe("Error message or pattern to search for"),
-    limit: z.number().optional().default(5).describe("Max solutions to return"),
+    description: "Find past solutions to similar errors across your conversation history",
+    inputSchema: {
+      error_pattern: z.string().min(1).describe("Error message or pattern to search for"),
+      limit: z.number().optional().default(5).describe("Max solutions to return"),
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ error_pattern, limit }) => {
     const results = await getErrorSolutions(error_pattern, limit);
@@ -209,12 +226,15 @@ server.tool(
 
 // ── Tool 7: search_plans ──────────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "search_plans",
-  "Search Claude Code plan files for past implementation approaches and decisions",
   {
-    query: z.string().min(1).describe("Search query for plan content"),
-    limit: z.number().optional().default(10).describe("Max results"),
+    description: "Search Claude Code plan files for past implementation approaches and decisions",
+    inputSchema: {
+      query: z.string().min(1).describe("Search query for plan content"),
+      limit: z.number().optional().default(10).describe("Max results"),
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ query, limit }) => {
     const results = await searchPlans(query, limit);
@@ -237,10 +257,12 @@ server.tool(
 
 // ── Tool 8: get_stats ─────────────────────────────────────────────────────
 
-server.tool(
+server.registerTool(
   "get_stats",
-  "Health check: session counts, cache status, search metrics, and self-healing status",
-  {},
+  {
+    description: "Health check: session counts, cache status, search metrics, and self-healing status",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
   async () => {
     const stats = await getStats();
     const recentZero = getRecentZeroResults(3);

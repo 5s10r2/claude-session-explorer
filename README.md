@@ -43,7 +43,30 @@ npm run build
 claude mcp add claude-session-explorer -- node $(pwd)/dist/index.js
 ```
 
-**For Cursor, Windsurf, or other MCP clients** — add to your `mcp.json`:
+### Client-specific setup
+
+<details>
+<summary><strong>VS Code (Claude Code extension)</strong></summary>
+
+Add to `.vscode/mcp.json` in your workspace:
+
+```json
+{
+  "servers": {
+    "claude-session-explorer": {
+      "command": "node",
+      "args": ["/path/to/claude-session-explorer/dist/index.js"]
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Claude Desktop</strong></summary>
+
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 {
@@ -56,7 +79,45 @@ claude mcp add claude-session-explorer -- node $(pwd)/dist/index.js
 }
 ```
 
-Restart your client after adding the server.
+</details>
+
+<details>
+<summary><strong>Cursor</strong></summary>
+
+Add to `.cursor/mcp.json` in your project root:
+
+```json
+{
+  "mcpServers": {
+    "claude-session-explorer": {
+      "command": "node",
+      "args": ["/path/to/claude-session-explorer/dist/index.js"]
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Windsurf</strong></summary>
+
+Add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "claude-session-explorer": {
+      "command": "node",
+      "args": ["/path/to/claude-session-explorer/dist/index.js"]
+    }
+  }
+}
+```
+
+</details>
+
+Replace `/path/to/claude-session-explorer` with the actual clone path. Restart your client after adding the server.
 
 ## Tools
 
