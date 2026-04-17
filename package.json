@@ -1,0 +1,56 @@
+{
+  "name": "claude-session-explorer",
+  "version": "1.1.0",
+  "description": "MCP server for exploring Claude conversation history across Code, Cowork, Dispatch, and CLI sessions — with TF-IDF search, self-learning, and self-healing",
+  "type": "module",
+  "bin": {
+    "claude-session-explorer": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "start:dev": "tsx src/index.ts",
+    "type-check": "tsc --noEmit",
+    "test": "npm run type-check"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.5.0"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "mcp",
+    "mcp-server",
+    "session-explorer",
+    "conversation-history",
+    "search",
+    "self-learning",
+    "ai",
+    "developer-tools"
+  ],
+  "author": "Sanchay (RentOk)",
+  "license": "MIT",
+  "homepage": "https://github.com/5s10r2/claude-session-explorer#readme",
+  "bugs": {
+    "url": "https://github.com/5s10r2/claude-session-explorer/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/5s10r2/claude-session-explorer.git"
+  }
+}
