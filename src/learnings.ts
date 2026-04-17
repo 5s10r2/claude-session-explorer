@@ -12,6 +12,8 @@ interface LearningsData {
 }
 
 let data: LearningsData | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+const SAVE_DEBOUNCE_MS = 5000;
 
 function ensureDir(): void {
   if (!fs.existsSync(LEARNINGS_DIR)) {
@@ -32,9 +34,13 @@ function load(): LearningsData {
 }
 
 function save(): void {
-  if (!data) return;
-  ensureDir();
-  fs.writeFileSync(LEARNINGS_FILE, JSON.stringify(data, null, 2), "utf-8");
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!data) return;
+    ensureDir();
+    fs.writeFileSync(LEARNINGS_FILE, JSON.stringify(data, null, 2), "utf-8");
+    saveTimer = null;
+  }, SAVE_DEBOUNCE_MS);
 }
 
 export function recordSearch(query: string, resultCount: number): void {

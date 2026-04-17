@@ -4,21 +4,30 @@ interface CacheEntry<T> {
   data: T;
   mtime: number;
   accessedAt: number;
+  createdAt: number;
 }
 
 export class LRUCache<T> {
   private store = new Map<string, CacheEntry<T>>();
   private maxSize: number;
+  private ttlMs: number;
   private hits = 0;
   private misses = 0;
 
-  constructor(maxSize = 200) {
+  constructor(maxSize = 200, ttlMs = 60_000) {
     this.maxSize = maxSize;
+    this.ttlMs = ttlMs;
   }
 
   get(key: string, filePath?: string): T | null {
     const entry = this.store.get(key);
     if (!entry) {
+      this.misses++;
+      return null;
+    }
+
+    if (Date.now() - entry.createdAt > this.ttlMs) {
+      this.store.delete(key);
       this.misses++;
       return null;
     }
@@ -55,7 +64,7 @@ export class LRUCache<T> {
       } catch { /* use current time */ }
     }
 
-    this.store.set(key, { data, mtime, accessedAt: Date.now() });
+    this.store.set(key, { data, mtime, accessedAt: Date.now(), createdAt: Date.now() });
   }
 
   clear(): void {

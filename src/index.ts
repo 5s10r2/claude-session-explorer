@@ -97,6 +97,10 @@ server.tool(
     const msgLimit = limit > 0 ? limit : undefined;
     const messages = await readConversation(session.filePath, msgLimit);
 
+    if (messages.length === 0 && session.messagePreview) {
+      messages.push({ role: "user", content: session.messagePreview });
+    }
+
     if (messages.length === 0) {
       return { content: [{ type: "text" as const, text: `No messages found for session "${session_id}".` }] };
     }

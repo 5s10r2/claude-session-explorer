@@ -233,6 +233,11 @@ async function discoverCliSessions(): Promise<SessionMeta[]> {
 }
 
 export async function discoverAllSessions(typeFilter?: SessionType): Promise<SessionMeta[]> {
+  // Discover code desktop sessions first — CLI dedup depends on this cache
+  if (!typeFilter || typeFilter === "code") {
+    await discoverCodeDesktopSessions();
+  }
+
   const tasks: Promise<SessionMeta[]>[] = [];
   if (!typeFilter || typeFilter === "code") tasks.push(discoverCodeDesktopSessions());
   if (!typeFilter || typeFilter === "cowork") tasks.push(discoverAgentSessions("cowork"));

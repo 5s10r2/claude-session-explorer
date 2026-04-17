@@ -92,7 +92,14 @@ function timeDecay(dateStr: string, halfLifeDays = 14): number {
   return Math.exp(-0.693 * age / halfLifeDays);
 }
 
-// ── Search Sessions ───────────────────────────────────────────────────────
+// ── Search Sessions (two-pass TF-IDF) ─────────────────────────────────────
+
+interface SessionCandidate {
+  session: SessionMeta;
+  snippets: string[];
+  metadataScore: number;
+  matchedText: string;
+}
 
 export async function searchSessions(
   query: string,
@@ -101,36 +108,38 @@ export async function searchSessions(
 ): Promise<SearchResult[]> {
   incrementSearchCount();
   const allSessions = await discoverAllSessions(typeFilter);
-  const results: SearchResult[] = [];
   const queryLower = query.toLowerCase();
-
-  const docFreq = new Map<string, number>();
   const qTokens = tokenize(query);
 
+  // Pass 1: collect candidates and build document frequency
+  const candidates: SessionCandidate[] = [];
+  const docFreq = new Map<string, number>();
+
   for (const session of allSessions) {
-    let score = 0;
+    let metadataScore = 0;
     const snippets: string[] = [];
+    let matchedText = "";
 
     const titleMatch = fuzzyMatch(query, session.title);
     const projectMatch = fuzzyMatch(query, session.project);
     const previewMatch = session.messagePreview.toLowerCase().includes(queryLower);
 
-    if (titleMatch) score += 5;
-    if (projectMatch) score += 3;
-    if (previewMatch) score += 2;
+    if (titleMatch) metadataScore += 5;
+    if (projectMatch) metadataScore += 3;
+    if (previewMatch) metadataScore += 2;
 
     if (titleMatch || projectMatch || previewMatch) {
       snippets.push(`[metadata] ${session.title} — ${session.project}`);
     }
 
     if (!session.filePath || !fs.existsSync(session.filePath)) {
-      if (score > 0) {
-        score *= timeDecay(session.lastActivityAt);
-        results.push({ session, snippets, score });
+      if (metadataScore > 0) {
+        candidates.push({ session, snippets, metadataScore, matchedText: "" });
       }
       continue;
     }
 
+    const sessionTexts: string[] = [];
     await streamJsonlMessages(session.filePath, (line) => {
       if (snippets.length >= 3) return true;
 
@@ -142,6 +151,7 @@ export async function searchSessions(
       }
 
       if (text && fuzzyMatch(query, text)) {
+        sessionTexts.push(text);
         const idx = text.toLowerCase().indexOf(queryLower);
         if (idx >= 0) {
           const start = Math.max(0, idx - 80);
@@ -152,22 +162,36 @@ export async function searchSessions(
         } else {
           snippets.push(text.slice(0, 160) + (text.length > 160 ? "..." : ""));
         }
-        score += 1;
-
-        const tTokens = tokenize(text);
-        for (const qt of qTokens) {
-          if (tTokens.includes(qt)) {
-            docFreq.set(qt, (docFreq.get(qt) || 0) + 1);
-          }
-        }
       }
     });
 
-    if (snippets.length > 0 || score > 0) {
-      score *= timeDecay(session.lastActivityAt);
-      results.push({ session, snippets, score });
+    if (snippets.length > 0 || metadataScore > 0) {
+      matchedText = sessionTexts.join(" ");
+
+      const tTokens = new Set(tokenize(matchedText));
+      for (const qt of qTokens) {
+        if (tTokens.has(qt)) {
+          docFreq.set(qt, (docFreq.get(qt) || 0) + 1);
+        }
+      }
+
+      candidates.push({ session, snippets, metadataScore, matchedText });
     }
   }
+
+  // Pass 2: score with TF-IDF using complete document frequencies
+  const totalDocs = candidates.length || 1;
+  const results: SearchResult[] = candidates.map(c => {
+    let score = c.metadataScore;
+
+    if (c.matchedText) {
+      score += calculateTfIdfScore(query, c.matchedText, totalDocs, docFreq);
+    }
+
+    score *= timeDecay(c.session.lastActivityAt);
+
+    return { session: c.session, snippets: c.snippets, score };
+  });
 
   results.sort((a, b) => b.score - a.score);
   const sliced = results.slice(0, limit);
