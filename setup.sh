@@ -4,6 +4,14 @@ set -e
 echo "=== Claude Session Explorer — Setup ==="
 echo ""
 
+# Platform check
+if [[ "$OSTYPE" != "darwin"* ]]; then
+  echo "WARNING: Session discovery currently supports macOS only."
+  echo "On Linux/Windows, only CLI sessions (~/.claude/projects/) will be found."
+  echo "Desktop Code, Cowork, and Dispatch sessions require macOS paths."
+  echo ""
+fi
+
 # Check Node.js version
 NODE_VERSION=$(node -v 2>/dev/null | sed 's/v//' | cut -d. -f1)
 if [ -z "$NODE_VERSION" ] || [ "$NODE_VERSION" -lt 20 ]; then

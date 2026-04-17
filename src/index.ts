@@ -47,7 +47,7 @@ server.tool(
   "search_sessions",
   "Full-text search across Claude conversations with TF-IDF scoring and fuzzy matching",
   {
-    query: z.string().describe("Search query (supports fuzzy matching)"),
+    query: z.string().min(1).describe("Search query (supports fuzzy matching)"),
     limit: z.number().optional().default(10).describe("Max matching sessions"),
     type: z.enum(["code", "cowork", "dispatch", "cli-code"]).optional().describe("Filter by session type"),
   },
@@ -83,7 +83,7 @@ server.tool(
   "read_session",
   "Read a specific Claude conversation by session ID",
   {
-    session_id: z.string().describe("Session ID (full or partial match)"),
+    session_id: z.string().min(4).describe("Session ID (full or partial match, min 4 chars)"),
     limit: z.number().optional().default(0).describe("Max messages (0 = all)"),
   },
   async ({ session_id, limit }) => {
@@ -155,7 +155,7 @@ server.tool(
   "search_by_file",
   "Find sessions that touched a specific file (edits, reads, writes)",
   {
-    filepath: z.string().describe("File path to search for"),
+    filepath: z.string().min(1).describe("File path to search for"),
     limit: z.number().optional().default(15).describe("Max results"),
   },
   async ({ filepath, limit }) => {
@@ -183,7 +183,7 @@ server.tool(
   "get_error_solutions",
   "Find past solutions to similar errors across your conversation history",
   {
-    error_pattern: z.string().describe("Error message or pattern to search for"),
+    error_pattern: z.string().min(1).describe("Error message or pattern to search for"),
     limit: z.number().optional().default(5).describe("Max solutions to return"),
   },
   async ({ error_pattern, limit }) => {
@@ -213,7 +213,7 @@ server.tool(
   "search_plans",
   "Search Claude Code plan files for past implementation approaches and decisions",
   {
-    query: z.string().describe("Search query for plan content"),
+    query: z.string().min(1).describe("Search query for plan content"),
     limit: z.number().optional().default(10).describe("Max results"),
   },
   async ({ query, limit }) => {

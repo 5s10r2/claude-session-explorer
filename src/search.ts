@@ -46,16 +46,20 @@ function editDistance(a: string, b: string): number {
   return matrix[a.length][b.length];
 }
 
+function exactMatch(query: string, text: string): boolean {
+  return text.toLowerCase().includes(query.toLowerCase());
+}
+
 function fuzzyMatch(query: string, text: string, threshold = 0.3): boolean {
-  const qLower = query.toLowerCase();
-  const tLower = text.toLowerCase();
-  if (tLower.includes(qLower)) return true;
+  if (!query || !text) return false;
+  if (exactMatch(query, text)) return true;
 
   const qTokens = tokenize(query);
   const tTokens = tokenize(text);
+  const tTokensCapped = tTokens.slice(0, 200);
 
   for (const qt of qTokens) {
-    for (const tt of tTokens) {
+    for (const tt of tTokensCapped) {
       const maxLen = Math.max(qt.length, tt.length);
       if (maxLen === 0) continue;
       const dist = editDistance(qt, tt);
@@ -106,6 +110,7 @@ export async function searchSessions(
   limit: number,
   typeFilter?: SessionType,
 ): Promise<SearchResult[]> {
+  if (!query.trim()) return [];
   incrementSearchCount();
   const allSessions = await discoverAllSessions(typeFilter);
   const queryLower = query.toLowerCase();
@@ -150,7 +155,7 @@ export async function searchSessions(
         text = formatAssistantContent(line.message.content);
       }
 
-      if (text && fuzzyMatch(query, text)) {
+      if (text && exactMatch(query, text)) {
         sessionTexts.push(text);
         const idx = text.toLowerCase().indexOf(queryLower);
         if (idx >= 0) {
@@ -207,6 +212,7 @@ export async function searchByFile(
   filePath: string,
   limit: number,
 ): Promise<FileOperation[]> {
+  if (!filePath.trim()) return [];
   incrementSearchCount();
   const allSessions = await discoverAllSessions();
   const results: FileOperation[] = [];

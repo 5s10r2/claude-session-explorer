@@ -7,6 +7,11 @@ An [MCP server](https://modelcontextprotocol.io/) for exploring your [Claude Cod
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![MCP](https://img.shields.io/badge/MCP-Protocol-blue)](https://modelcontextprotocol.io/)
 
+## Platform
+
+**macOS** — full support (Code desktop, Cowork, Dispatch, CLI sessions)
+**Linux/Windows** — CLI sessions only (`~/.claude/projects/`). Desktop session paths are macOS-specific.
+
 ## Why This Exists
 
 Claude Code stores your conversations locally but gives you no way to search them. This server fills that gap — it reads your session history across **all session types** (Code desktop, Cowork, Dispatch agents, and CLI) and exposes 8 search tools that Claude can use to learn from your past work.
@@ -135,6 +140,8 @@ get_error_solutions(error_pattern: "ECONNREFUSED", limit: 5)
 1. **Redis connection fix** (api-server)
    Error: Error: connect ECONNREFUSED 127.0.0.1:6379...
    Solution context: The Redis server wasn't running. Started it with...
+   Time: 2025-04-14T09:00:00Z
+   Session: e5f6g7h8
 ```
 
 ### `search_plans`
@@ -178,6 +185,9 @@ get_stats()
   - "auth" (5x)
   - "redis" (3x)
 
+**Recent zero-result queries:**
+  - "grpc setup" (2x)
+
 **Self-healing:** All session sources healthy
 ```
 
@@ -220,7 +230,7 @@ Stored at `~/.claude-session-explorer/learnings.json`:
 - **Corrupted JSONL**: Malformed lines are silently skipped — the rest of the conversation is still searchable.
 - **Missing directories**: If a session source doesn't exist (e.g., no Cowork sessions), it's skipped gracefully.
 - **Permission errors**: Unreadable files are excluded and reported in `get_stats`.
-- **Cache staleness**: The LRU cache is keyed by file modification time. If a file changes, the cache auto-invalidates.
+- **Cache staleness**: Session discovery cache expires after 60 seconds (TTL-based). New sessions are picked up automatically.
 
 ## Development
 

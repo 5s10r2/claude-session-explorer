@@ -98,3 +98,18 @@ export function wasZeroResult(query: string): boolean {
   const normalized = query.toLowerCase().trim();
   return load().zeroResultQueries.some(q => q.query === normalized);
 }
+
+function flushSync(): void {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  if (data) {
+    ensureDir();
+    fs.writeFileSync(LEARNINGS_FILE, JSON.stringify(data, null, 2), "utf-8");
+  }
+}
+
+process.on("SIGINT", () => { flushSync(); process.exit(0); });
+process.on("SIGTERM", () => { flushSync(); process.exit(0); });
+process.on("beforeExit", flushSync);
