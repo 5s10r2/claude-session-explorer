@@ -2,21 +2,36 @@
 
 An [MCP server](https://modelcontextprotocol.io/) for exploring your [Claude Code](https://docs.anthropic.com/en/docs/claude-code) conversation history. Search past sessions, find error solutions, trace file changes, and learn from previous work.
 
+[![CI](https://github.com/5s10r2/claude-session-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/5s10r2/claude-session-explorer/actions/workflows/ci.yml)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![MCP](https://img.shields.io/badge/MCP-Protocol-blue)](https://modelcontextprotocol.io/)
 
+## Table of Contents
+
+- [Platform](#platform)
+- [Why This Exists](#why-this-exists)
+- [Install](#install)
+- [Tools](#tools) — [list_sessions](#list_sessions) | [search_sessions](#search_sessions) | [read_session](#read_session) | [list_projects](#list_projects) | [search_by_file](#search_by_file) | [get_error_solutions](#get_error_solutions) | [search_plans](#search_plans) | [get_stats](#get_stats)
+- [Architecture](#architecture)
+- [Development](#development)
+- [Security](#security)
+- [License](#license)
+
 ## Platform
 
-**macOS** — full support (Code desktop, Cowork, Dispatch, CLI sessions)
-**Linux/Windows** — CLI sessions only (`~/.claude/projects/`). Desktop session paths are macOS-specific.
+| OS | Support |
+|----|---------|
+| **macOS** | Full support — Code desktop, Cowork, Dispatch, and CLI sessions |
+| **Linux / Windows** | CLI sessions only (`~/.claude/projects/`). Desktop session paths are macOS-specific. |
 
 ## Why This Exists
 
 Claude Code stores your conversations locally but gives you no way to search them. This server fills that gap — it reads your session history across **all session types** (Code desktop, Cowork, Dispatch agents, and CLI) and exposes 8 search tools that Claude can use to learn from your past work.
 
 **What makes it different:**
+
 - **Broad coverage** — searches Code, Cowork, Dispatch, and CLI sessions (not just one type)
 - **Smart deduplication** — CLI sessions already covered by desktop sessions are automatically excluded
 - **Self-learning** — tracks which searches return 0 results so it can warn you before repeating dead ends
@@ -120,6 +135,19 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 Replace `/path/to/claude-session-explorer` with the actual clone path. Restart your client after adding the server.
 
 ## Tools
+
+| Tool | Description |
+|------|-------------|
+| [`list_sessions`](#list_sessions) | Browse recent sessions by type |
+| [`search_sessions`](#search_sessions) | Full-text search with TF-IDF scoring |
+| [`read_session`](#read_session) | Read a conversation by session ID |
+| [`list_projects`](#list_projects) | List all projects with session counts |
+| [`search_by_file`](#search_by_file) | Find sessions that touched a file |
+| [`get_error_solutions`](#get_error_solutions) | Find past error resolutions |
+| [`search_plans`](#search_plans) | Search plan files for past approaches |
+| [`get_stats`](#get_stats) | Health check and metrics |
+
+---
 
 ### `list_sessions`
 
@@ -300,11 +328,16 @@ git clone https://github.com/5s10r2/claude-session-explorer.git
 cd claude-session-explorer
 npm install
 npm run build       # compile TypeScript → dist/
+npm test            # run tests (vitest)
 npm run start:dev   # run directly via tsx (no build needed)
 npm run type-check  # validate types without emitting
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add new tools.
+
+## Security
+
+All data stays local. The server is read-only — it never modifies your conversation history. See [SECURITY.md](SECURITY.md) for the full threat model and vulnerability reporting process.
 
 ## License
 
