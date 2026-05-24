@@ -14,6 +14,7 @@ An [MCP server](https://modelcontextprotocol.io/) for exploring your [Claude Cod
 - [Why This Exists](#why-this-exists)
 - [Install](#install)
 - [Tools](#tools) — [list_sessions](#list_sessions) | [search_sessions](#search_sessions) | [read_session](#read_session) | [list_projects](#list_projects) | [search_by_file](#search_by_file) | [get_error_solutions](#get_error_solutions) | [search_plans](#search_plans) | [get_stats](#get_stats)
+- [Recall Hook (push-mode companion)](#recall-hook-push-mode-companion)
 - [Architecture](#architecture)
 - [Development](#development)
 - [Security](#security)
@@ -279,6 +280,17 @@ get_stats()
 
 **Self-healing:** All session sources healthy
 ```
+
+## Recall Hook (push-mode companion)
+
+The MCP tools above are **pull-mode** — Claude decides when to call `search_sessions`. The optional [`recall-hook/`](recall-hook/) subdirectory is the **push-mode** counterpart: a `UserPromptSubmit` hook that silently injects relevant past-conversation context into every prompt you send, using the same JSONL corpus.
+
+| Tool | Mode | Trigger | Form |
+|---|---|---|---|
+| MCP server (this repo) | **Pull** | Claude calls `search_sessions` | Node/TypeScript |
+| `recall-hook/` | **Push** | Hook fires on every prompt | Python 3.10+, standalone |
+
+They are independent — install either, both, or neither. See [`recall-hook/README.md`](recall-hook/README.md) for setup, configuration, and privacy notes.
 
 ## Architecture
 

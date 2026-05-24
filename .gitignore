@@ -5,3 +5,18 @@ dist/
 .DS_Store
 .env
 .env.*
+
+# Python (recall-hook)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+
+# Local recall-hook data — never commit user conversation content
+recall-index.db
+recall-index.db-wal
+recall-index.db-shm
+recall-decisions.jsonl
+recall.config.json
